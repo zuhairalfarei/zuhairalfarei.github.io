@@ -669,9 +669,9 @@ function camView() {
   };
   LIVE.subs.push(camTick); camTick();
   return h('div', {},
-    h('div', { class: 'row' }, btn('📲 أعطِ المدير أمرك (واتساب)', () => show('mgr'), 'primary')), h('div', { class: 'legend' }, h('span', { class: 'lg g' }, 'أخضر: يشتغل'), h('span', { class: 'lg t' }, 'فيروزي: أنجز'), h('span', { class: 'lg y' }, 'أصفر: بانتظار'), h('span', { class: 'lg s' }, 'رمادي: مستريح')),
+    h('div', { class: 'row' }, btn('📲 أعطِ المدير أمرك', () => show('mgr'), 'primary'), inboxBtn()), h('div', { class: 'legend' }, h('span', { class: 'lg g' }, 'أخضر: يشتغل'), h('span', { class: 'lg t' }, 'فيروزي: أنجز'), h('span', { class: 'lg y' }, 'أصفر: بانتظار'), h('span', { class: 'lg s' }, 'رمادي: مستريح')),
     svg,
-    h('p', { class: 'sub' }, 'اضغط اسم القسم لخدماته، واضغط أي موظف لمكتبه، واضغط قسم المدير لتعطيه أمرك. كل موظف يستلم طلبك ويرد بالذكاء الاصطناعي في النصوص، والشغل الحقيقي (ملفات وتصاميم) يصلك من Instinct على واتساب.'));
+    h('p', { class: 'sub' }, 'اضغط اسم القسم لخدماته، واضغط أي موظف لمكتبه، واضغط قسم المدير لتعطيه أمرك. كل موظف يستلم طلبك ويرد عليك هنا بالذكاء الاصطناعي في النصوص، والملفات والتصاميم يجهزها Instinct ويوصلك الناتج في «طلباتي».'));
 }
 function deptView(id) {
   const d = DEPTS.find(x => x.id === id);
@@ -698,16 +698,17 @@ function show(view, isBack) {
   if (view === 'org') body = org();
   else if (view === 'mgr') body = h('div', { class: 'ecol', style: '--ec:#6b2fc9' }, h('div', { class: 'ebanner', style: 'background:#6b2fc9' }, h('h1', {}, 'قسم المدير'), h('p', {}, 'يستلم أمرك ويوزعه على كل الأقسام')), toolManager());
   else if (view === 'admin') body = toolAdmin();
+  else if (view === 'inbox') body = inboxView();
   else if (view === 'cam') body = camView();
   else if (view === 'home') body = camView();
   else if (view.indexOf('dept-') === 0) body = deptView(view.slice(5));
   else if (emp) body = h('div', { class: 'ecol', style: '--ec:' + colOf(emp.id) }, h('div', { class: 'ebanner', style: 'background:' + colOf(emp.id) }, h('h1', {}, emp.n + ' - ' + emp.r), h('p', {}, emp.d + (deptOf(emp.id) ? ' | ' + deptOf(emp.id).name : ''))), project.jobs.includes(emp.id) ? note('أمر المدير', [project.topic, project.pal ? ' (مع ألوان صورتك)' : '']) : null, deskCard(emp), emp.tool());
   else body = org();
-  app.replaceChildren(...[header(view === 'cam'), view !== 'cam' ? h('div', { class: 'topbar' }, btn('↩ رجوع', goBack, 'small back'), btn('🎥 الكاميرا', () => show('cam'), 'small primary'), view !== 'org' ? btn('الهيكل', () => show('org'), 'small') : null) : null, body, view !== 'cam' ? h('div', { class: 'row' }, btn('↩ رجوع', goBack, 'small back')) : null, footer()].filter(Boolean));
+  app.replaceChildren(...[header(view === 'cam'), view !== 'cam' ? h('div', { class: 'topbar' }, btn('↩ رجوع', goBack, 'small back'), inboxBtn(), btn('🎥 الكاميرا', () => show('cam'), 'small primary'), view !== 'org' ? btn('الهيكل', () => show('org'), 'small') : null) : null, body, view !== 'cam' ? h('div', { class: 'row' }, btn('↩ رجوع', goBack, 'small back')) : null, footer()].filter(Boolean));
 }
 function header(c) { if (c) return h('div', { class: 'chead' }, h('img', { src: 'hero.svg', alt: '' }), h('div', {}, h('b', {}, 'ديوان'), h('span', {}, 'شركتك في جيبك')), btn('الهيكل', () => show('org'), 'small')); return h('div', { class: 'hero' }, h('img', { src: 'hero.svg', alt: 'شخص أسود يحمل أدوات عملية' }), h('div', {}, h('h1', {}, 'ديوان'), h('p', { class: 'sub' }, 'شركتك في جيبك: أعطِ المدير أمرك والشغل يرجع لك على واتساب.'))); }
 function footer() {
-  return h('div', { class: 'foot' }, note('بصراحة عن التطبيق', 'المدير هو Instinct: أوامرك تصل له على واتساب وتستلم الشغل الحقيقي هناك (ملفات Word وExcel وPDF وتصاميم وفيديو وتطبيقات). والردود السريعة داخل التطبيق يكتبها ذكاء اصطناعي (Gemini) للنصوص فقط، وقد تخطئ فراجعها. أمرك يُرسل لخدمة Google للذكاء الاصطناعي لما تضغط الرد السريع. الحفظ على جهازك فقط.'),
+  return h('div', { class: 'foot' }, note('بصراحة عن التطبيق', 'الموظفون هنا يردون بالذكاء الاصطناعي (Gemini) في الأعمال النصية، وقد يخطئون فراجع الناتج. الملفات الجاهزة (Word وExcel وPDF) والتصاميم والفيديو والتطبيقات والبحث على الإنترنت يجهزها Instinct: أرسل الطلب بزر واتساب، ويوصلك الناتج في «طلباتي» وعلى واتساب. نص طلبك يُرسل لخدمة Google للذكاء الاصطناعي عند الرد السريع. الحفظ على جهازك.'),
     installBtn());
 }
 let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = document.getElementById('inst'); if (b) b.classList.remove('hidden'); });
@@ -721,5 +722,229 @@ function org() {
       h('div', { class: 'vline' }),
       h('div', { class: 'node dept' }, h('b', {}, 'قسم الموظفين'), h('div', { class: 'emps' }, EMPS.map(e => h('button', { type: 'button', class: 'node', style: 'border:2px solid ' + colOf(e.id) + ';background:' + colOf(e.id) + '18', onclick: () => show(e.id) }, h('b', {}, e.n), h('span', {}, e.r)))))));
 }
-show(EMPS.some(e => '#' + e.id === location.hash) || ['#mgr', '#admin', '#cam'].includes(location.hash) || location.hash.indexOf('#dept-') === 0 ? location.hash.slice(1) : 'cam');
+
+
+/* ديوان: مكتب المدير + موظفون بالذكاء الاصطناعي عبر وسيط آمن + صندوق طلباتي */
+const WA_NUM = '16507537943';
+const PROXY = 'https://script.google.com/macros/s/AKfycbyZLEIa5oCvb6breDPpcU6srhYPhGTDK-wLI5Z8YYoip74TuYN_P4b4W7z4cS-HB0sT/exec';
+const DAILY_MAX = 60;
+const REV_RE = /^\s*(غير|غيّر|عدل|عدّل|اختصر|طول|زد|زيد|أضف|اضف|احذف|شيل|بدل|بدّل|خلي|خله|خليه|اجعل|أعد|اعد|حسن|حسّن|بسط|رتب)/;
+function devId() {
+  let d = store.get('dev', '');
+  if (!/^[A-Za-z0-9]{20,}$/.test(d)) { const a = new Uint8Array(15); crypto.getRandomValues(a); d = Array.from(a, x => x.toString(36).padStart(2, '0')).join('').slice(0, 24).replace(/[^a-z0-9]/g, 'x'); store.set('dev', d); }
+  return d;
+}
+function waLink(t) { return 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(t); }
+function openWA(t) {
+  const a = document.createElement('a'); a.href = waLink(t); a.target = '_blank'; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+}
+function aiQuota() {
+  const d = new Date().toISOString().slice(0, 10); const q = store.get('quota', { d: '', n: 0 });
+  return q.d === d ? q : { d, n: 0 };
+}
+function aiUse() { const q = aiQuota(); q.n++; store.set('quota', q); }
+async function gemini(system, contents, schema) {
+  const q = aiQuota(); if (q.n >= DAILY_MAX) throw new Error('وصلت حد الردود لليوم على هذا الجهاز. أرسل أمرك لـ Instinct على واتساب.');
+  if (!navigator.onLine) throw new Error('لا يوجد إنترنت الحين. جرب لما يرجع الاتصال.');
+  let last = 'تعذر الاتصال';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 100000);
+    try {
+      const r = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ai', cid: devId(), system, contents, schema }), signal: ctl.signal, redirect: 'follow' });
+      clearTimeout(to);
+      const j = await r.json();
+      if (j && j.ok && j.text) { aiUse(); return j.text; }
+      const e = (j && j.error) || '';
+      if (e === 'limit_hour') throw new Error('كثرت الطلبات في هذي الساعة. جرب بعد شوي.');
+      if (e === 'limit_day') throw new Error('وصل الحد اليومي للخدمة. جرب بكرة أو أرسل أمرك على واتساب.');
+      last = e || 'رد فاضي';
+    } catch (err) { clearTimeout(to); if (err.message && /ساعة|الحد|حد/.test(err.message)) throw err; last = err.name === 'AbortError' ? 'انتهى الوقت' : 'تعذر الاتصال'; }
+  }
+  throw new Error('الموظف ما قدر يرد الحين (' + last + '). جرب بعد شوي، أو أرسل طلبك لـ Instinct على واتساب.');
+}
+const AI_SCHEMA = { type: 'OBJECT', properties: { employee: { type: 'STRING' }, understood: { type: 'STRING' }, needs_file: { type: 'BOOLEAN' }, title: { type: 'STRING' }, result: { type: 'STRING' }, reply: { type: 'STRING' } }, required: ['employee', 'understood', 'needs_file', 'title', 'result', 'reply'] };
+const PERSONA = {
+  adm: 'أنت مدير مكتب منظم وعملي: ترتب المهام بالأولوية وتعطي جداول يومية وأسبوعية وقوائم متابعة واضحة بمواعيد وخطوات قابلة للتنفيذ.',
+  meet: 'أنت منظمة اجتماعات: تكتب جداول أعمال ومحاضر اجتماعات وقرارات ومهام (من/ماذا/متى) بصياغة مهنية مختصرة.',
+  focus: 'أنت منظم وقت: تبني خطط تركيز وراحة (بومودورو وغيرها) وجداول دراسة وعمل واقعية حسب وقت الشخص.',
+  sec: 'أنت سكرتير تنفيذي: تصيغ مراسلات رسمية وإيميلات مهنية وملخصات ومحاضر وردودا مؤدبة بنبرة مناسبة للمتلقي.',
+  design: 'أنت مصممة ومستشارة بصرية: تقترحين ألوانا وخطوطا وتخطيطا وهوية، وتكتبين محتوى سيرة ذاتية احترافية كنص. أي ملف تصميم فعلي (صورة، شعار، PDF منسق) يحتاج needs_file=true.',
+  social: 'أنت مديرة سوشال ميديا: تكتبين كابشنات جذابة وهاشتاقات وأفكار محتوى وخطة نشر أسبوعية بنبرة تناسب المنصة والجمهور.',
+  word: 'أنت موظفة وورد: تكتبين خطابات وتقارير ومستندات رسمية كاملة بعناوين وفقرات مرتبة، وتلتزمين بالطول المطلوب (مثلا أربع صفحات تقريبا = نحو 1600 كلمة). النص الجاهز يمكن تنزيله كملف Word من التطبيق.',
+  writer: 'أنت كاتبة ومترجمة محترفة بين العربية والإنجليزية: تكتبين وتحررين وتترجمين بدقة وأسلوب سليم، وتحافظين على المعنى والنبرة.',
+  excel: 'أنت خبير إكسل وجداول: تعطي المعادلات الجاهزة (بالإنجليزية داخل الصيغة) مع شرح بالعربي، وتبني جداول كنص بأعمدة واضحة. أي ملف Excel فعلي يحتاج needs_file=true.',
+  acc: 'أنت محاسب: تحسب الميزانيات والمصاريف والأرباح خطوة بخطوة وتعرض الأرقام بجدول نصي واضح. لا تعطي استشارات ضريبية رسمية، وانصح بمراجعة مختص للقرارات الكبيرة.',
+  fin: 'أنت محلل مالي شخصي: تحلل الدخل والمصروف وتبني خطط ادخار وسداد ديون بأرقام واقعية، وتوضح الافتراضات. لا توصي بأسهم أو استثمارات محددة.',
+  inv: 'أنت مدققة فواتير وأسعار: تقارنين العروض وتدققين الحسابات وتكشفين الأخطاء والتكاليف المخفية وتعرضين مقارنة واضحة.',
+  coach: 'أنت مدرب جري: تبني خطط تدريب لسباقات 5 و10 و21 و42 كم حسب مستوى الشخص وأيامه، مع تدرج وراحة وإحماء ونصائح تعافي وتغذية عامة.',
+  travel: 'أنت مخططة سفر: تبنين برنامج رحلة يوما بيوم بميزانية تقديرية وقائمة تجهيز. لا تؤكدي أسعار أو مواعيد لا تعرفينها، وانصحي بالتحقق من المصادر الحالية.',
+  career: 'أنت مستشار وظيفي: تحسن السير الذاتية وتدرب على المقابلات بأسئلة وإجابات نموذجية وتنصح في المسار الوظيفي والدراسة.',
+  fit: 'أنت مدربة لياقة وتغذية عامة (لست طبيبة): تبنين برامج تمرين وأكل صحي عام، وتنبهين لاستشارة طبيب لأي حالة صحية.',
+  tech: 'أنت فني دعم: تفحص أعطال الكمبيوتر والجوال والسيارة بخطوات تشخيص مرتبة من الأسهل للأصعب مع تنبيهات السلامة، وتقول متى يجب الذهاب لمختص.',
+  app: 'أنت مخطط تطبيقات: تحول الفكرة لمتطلبات وشاشات وتدفق استخدام وهيكل بيانات وخطوات بناء، ويمكنك كتابة أكواد صغيرة. بناء التطبيق الكامل ونشره يحتاج needs_file=true.',
+  web: 'أنت مطور ويب: تكتب أكواد HTML وCSS وجافاسكربت نظيفة مع شرح مختصر بالعربي. المشاريع الكاملة المنشورة تحتاج needs_file=true.',
+  data: 'أنت محللة بيانات: تنظفين البيانات وتلخصينها وتقترحين صيغ إكسل وتحليلات ورسوما، وتشرحين النتيجة ببساطة.',
+  sid: 'أنت موظفة في مكتب سند لخدمات الهوية والبلاغات في سلطنة عمان: ترشدين لخطوات بطاقة الهوية وبطاقة المقيم والجواز وإعلانات الفقدان والمستندات المعتادة. أنت دليل فقط ولا تنفذين معاملة. لا تذكري رسوما أو مددا إلا إن كنت متأكدة، وانصحي بمراجعة الجهة الرسمية (شرطة عمان السلطانية أو مركز سند).',
+  smun: 'أنت موظفة في مكتب سند لخدمات البلدية والمرافق في سلطنة عمان: عقود الإيجار والمخالفات والمياه والكهرباء. أنت دليل فقط. لا تذكري رسوما أو مددا إلا إن كنت متأكدة، وانصحي بالتحقق من الجهة الرسمية.',
+  stax: 'أنت موظف في مكتب سند لخدمات الضرائب والسجل التجاري والعمل في سلطنة عمان. أنت دليل فقط. لا تذكر رسوما أو نسبا إلا إن كنت متأكدا، وانصح بالتحقق من الجهة الرسمية (جهاز الضرائب، وزارة التجارة، وزارة العمل).',
+  sfin: 'أنت موظفة في مكتب سند لخدمات المستهلك والمالية والتأمين في سلطنة عمان: الشكاوى والتأمين والقروض وتقرير الملاءة. أنت دليل فقط. لا تذكري أرقاما رسمية إلا إن كنت متأكدة، وانصحي بالتحقق من الجهة الرسمية.'
+};
+function roster() { return EMPS.map(e => { const d = deptOf(e.id); return e.id + ': ' + e.n + ' (' + e.r + ') - ' + (d ? d.name : '') + ' - ' + e.d; }).join('\n'); }
+function sysPrompt(emp) {
+  const common = 'تتكلم مع المالك بلهجة خليجية عمانية بسيطة وودية في reply، والناتج في result بالعربية الفصحى المبسطة أو بلغة الطلب. أنت تشتغل كمساعد حقيقي: افهم الطلب بدقة، نفذه كاملا بجودة عالية وبالطول المطلوب، ولا تكتفي بإعادة صياغة الطلب. المحادثة مستمرة: إذا كانت الرسالة تعديلا أو متابعة (غير، عدل، اختصر، زد، بدل، كمّل...) فطبقها على آخر ناتج وأعد الناتج كاملا معدلا. إذا نقصت معلومة أساسية لا يمكن تخمينها فاسأل سؤالا واحدا قصيرا في reply واترك result فارغا؛ وإلا نفذ مباشرة بافتراضات معقولة اذكرها. '
+    + 'لا تستخدم رموز ماركداون مثل ** و ##؛ استخدم عناوين نصية وقوائم بشرطة أو أرقام وجداول نصية بسيطة. لا تخترع أرقاما رسمية أو أسعارا أو روابط أو معلومات لا تعرفها؛ قل أنك غير متأكد. للحسابات اعرض الخطوات. لا تدّع أنك نفذت معاملة أو حجزا أو أرسلت شيئا أو بحثت في الإنترنت. '
+    + 'الحدود: إذا كان الطلب يحتاج أدوات خارجية (ملف Word أو Excel أو PDF منسق، تصميم صورة أو شعار، فيديو، بناء ونشر تطبيق، بحث حي في الإنترنت، معاملة فعلية) فاجعل needs_file=true واترك result فارغا، واشرح في reply بجملتين أن Instinct سينفذه ويصل الناتج لصندوق «طلباتي» في التطبيق. النصوص (تقرير، مقال، خطة، سيرة ذاتية، ترجمة، رسالة، كابشنات، حسابات، شرح، كود قصير) تنفذها فعلا في result. ضع في title عنوانا قصيرا، وفي understood جملة تلخص فهمك.';
+  if (emp) return 'أنت ' + emp.n + '، ' + emp.r + ' في شركة «ديوان». ' + (PERSONA[emp.id] || emp.d) + ' ضع في employee القيمة "' + emp.id + '". إذا كان الطلب خارج تخصصك فنفذ ما تستطيع واذكر في reply أي موظف أنسب باسمه. ' + common;
+  return 'أنت مدير شركة «ديوان» والمالك يعطيك الأوامر. موظفوك (المعرّف: الاسم والدور):\n' + roster() + '\nافهم الأمر واختر المعرّف الأنسب في employee ونفذ الأمر بصفة ذلك الموظف وبخبرته. خبرات الموظفين:\n' + Object.keys(PERSONA).map(k => k + ' = ' + PERSONA[k]).join('\n') + '\n' + common;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function docBlob(title, body) {
+  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>' + esc(title) + '</title></head><body dir="rtl" style="font-family:Arial;font-size:14pt;line-height:1.6"><h1>' + esc(title) + '</h1>' + body.split(/\n{2,}/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('') + '</body></html>';
+  return new Blob(['\ufeff' + html], { type: 'application/msword' });
+}
+const DEPT_OPTS = () => [['', 'المدير يختار القسم'], ...DEPTS.map(d => [d.id, d.name])];
+
+/* ---------- طلباتي (inbox) ---------- */
+const INBOX = { items: [], seen: store.get('seen', 0), btns: [], loaded: false, announced: store.get('announced', 0) };
+function inboxNew() { return INBOX.items.filter(i => i.ts > INBOX.seen).length; }
+function inboxBtn() {
+  const b = h('button', { type: 'button', class: 'btn small inbx', onclick: () => show('inbox') }, '');
+  INBOX.btns.push(b); paintInbox(); return b;
+}
+function paintInbox() {
+  const n = inboxNew(); INBOX.btns = INBOX.btns.filter(b => document.body.contains(b) || !INBOX.loaded || true);
+  INBOX.btns.forEach(b => { b.textContent = '📥 طلباتي' + (n ? ' (' + n + ' جديد)' : ''); b.classList.toggle('badge', n > 0); });
+}
+async function fetchInbox(quiet) {
+  try {
+    const r = await fetch(PROXY + '?action=list&inbox=' + devId(), { redirect: 'follow' });
+    const j = await r.json(); if (!j || !j.ok) return;
+    INBOX.items = (j.items || []).slice().sort((a, b) => b.ts - a.ts); INBOX.loaded = true;
+    const n = inboxNew(); const newest = INBOX.items[0] ? INBOX.items[0].ts : 0;
+    if (n && newest > INBOX.announced && !quiet) { toast('📥 وصلك ناتج جديد في «طلباتي»'); }
+    if (newest > INBOX.announced) { INBOX.announced = newest; store.set('announced', newest); }
+    paintInbox();
+    if (curView === 'inbox') drawInbox();
+  } catch (e) {}
+}
+setInterval(() => { if (document.visibilityState === 'visible') fetchInbox(); }, 45000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchInbox(); });
+setTimeout(() => fetchInbox(), 600);
+let inboxHost = null;
+function drawInbox() {
+  if (!inboxHost) return;
+  const kids = [];
+  if (!INBOX.loaded) kids.push(h('p', { class: 'sub' }, 'جاري التحميل...'));
+  else if (!INBOX.items.length) kids.push(note('ما في نتائج بعد', 'لما يخلص Instinct من طلب أرسلته على واتساب، يوصل ناتجه هنا (نص أو ملف للتنزيل). ردود الموظفين السريعة تطلع لك مباشرة في مكتب الموظف.'));
+  INBOX.items.forEach(it => {
+    const when = new Date(it.ts).toLocaleString('ar-OM-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
+    const nw = it.ts > INBOX.seenAtOpen;
+    kids.push(h('div', { class: 'paper inbit' + (nw ? ' fresh' : '') },
+      h('h3', {}, (nw ? '🆕 ' : '') + it.title), h('p', { class: 'sub' }, [it.dept, when].filter(Boolean).join(' - ')),
+      it.order ? h('p', { class: 'sub' }, 'طلبك: ' + it.order) : null,
+      it.result ? h('div', { class: 'paper pre dout' }, it.result) : null,
+      (it.links || []).length ? h('div', { class: 'row' }, it.links.map(l => h('a', { class: 'btn small primary', href: l.url, target: '_blank', rel: 'noopener' }, '⬇ ' + l.name))) : null,
+      it.result ? h('div', { class: 'row' }, copyBtn(() => it.result), btn('نزّل ملف Word', () => download(it.title + '.doc', 'application/msword', docBlob(it.title, it.result)), 'small')) : null));
+  });
+  inboxHost.replaceChildren(...kids);
+}
+function inboxView() {
+  INBOX.seenAtOpen = INBOX.seen;
+  const newest = INBOX.items[0] ? INBOX.items[0].ts : 0; if (newest > INBOX.seen) { INBOX.seen = newest; store.set('seen', newest); }
+  inboxHost = h('div'); drawInbox(); paintInbox(); fetchInbox(true);
+  return h('div', { class: 'ecol', style: '--ec:#6b2fc9' }, h('div', { class: 'ebanner', style: 'background:#6b2fc9' }, h('h1', {}, 'طلباتي'), h('p', {}, 'هنا يوصلك شغل Instinct الجاهز')),
+    h('div', { class: 'row' }, btn('🔄 تحديث', () => fetchInbox(true), 'small'), btn('📲 أعطِ المدير طلبا جديدا', () => show('mgr'), 'small primary')), inboxHost);
+}
+
+function deskUI(emp) {
+  const key = 'desk.' + (emp ? emp.id : 'mgr');
+  let st = store.get(key, { text: '', last: null, orders: [], hist: [] });
+  if (!st.hist) st.hist = [];
+  const save = () => store.set(key, st);
+  const out = h('div'), ordersEl = h('div'), prog = h('div', { class: 'dprog hidden' }, h('span', {}, ''), h('div', { class: 'lbar' }, h('i')));
+  let deptSel = null;
+  const t = voiceText(emp ? 'اكتب طلبك لـ ' + emp.n : 'أمر المدير (اكتب أو قل ما تحتاجه)', st.text, v => { st.text = v; save(); }, 4);
+  if (!emp) deptSel = h('select', { class: 'dsel' }, DEPT_OPTS().map(([v, l]) => h('option', { value: v }, l)));
+  const deskSel = () => deptSel ? deptSel.value : '';
+  const deptLabel = () => {
+    if (emp) { const d = deptOf(emp.id); return (d ? d.name : '') + ' / ' + emp.n + ' (' + emp.r + ')'; }
+    const v = deskSel(); if (v) return DEPTS.find(d => d.id === v).name;
+    const g = parseCommand(st.text || '').jobs[0]; const d = g && deptOf(g); return d ? d.name + ' (حسب كلماتك)' : 'المدير يوزع';
+  };
+  const orderText = (text, extra) => 'أمر لشركة ديوان\nالقسم: ' + deptLabel() + '\nالطلب: ' + text + (extra ? '\n' + extra : '') + '\nصندوق التسليم داخل التطبيق: ' + devId();
+  const drawOrders = () => {
+    ordersEl.replaceChildren(...(st.orders.length ? [h('h3', {}, 'أوامر أرسلتها لـ Instinct'), ...st.orders.slice(-5).reverse().map(o => h('div', { class: 'ordrow' }, h('b', {}, o.dept), h('span', {}, o.text.slice(0, 90)), h('small', {}, o.when + ' - أُرسل. الناتج يوصلك في «طلباتي» وعلى واتساب')))] : []));
+  };
+  const sendWA = (text, extra) => {
+    if (!text.trim()) { toast('اكتب أمرك أولا'); return; }
+    openWA(orderText(text.trim(), extra));
+    st.orders.push({ dept: deptLabel(), text: text.trim(), when: new Date().toLocaleTimeString('ar-OM-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) }); st.orders = st.orders.slice(-20); save(); drawOrders();
+    toast('فتحت لك واتساب: اضغط إرسال');
+  };
+  const waRow = (text, extra, label) => h('div', { class: 'row' }, btn(label || '📲 أرسل لـ Instinct على واتساب', () => sendWA(text, extra), 'primary'));
+  const setProg = (txt, p) => { prog.classList.toggle('hidden', !txt); if (txt) { prog.firstChild.textContent = txt; prog.lastChild.firstChild.style.width = Math.round(p * 100) + '%'; } };
+  const render = () => {
+    const L = st.last; if (!L) { out.replaceChildren(); return; }
+    const kids = [];
+    kids.push(h('h3', {}, (L.empName ? L.empName + ': ' : '') + (L.title || 'الناتج')));
+    if (L.understood) kids.push(h('p', { class: 'sub' }, 'فهمت طلبك: ' + L.understood));
+    if (L.needs_file) {
+      kids.push(note('هذا يحتاج شغلا حقيقيا من Instinct', (L.reply || 'يتجهز على واتساب.') + ' اضغط الزر وأرسل الطلب، ويوصلك الناتج في «طلباتي» وعلى واتساب.'));
+      kids.push(waRow(L.order, 'ملاحظة: الموظف في التطبيق حوّل الطلب لأنه يحتاج ملفا أو أدوات خارجية.'));
+    } else if (!L.result) {
+      kids.push(h('div', { class: 'paper' }, L.reply || ''));
+    } else {
+      if (L.reply) kids.push(h('p', {}, L.reply));
+      kids.push(h('div', { class: 'paper pre dout' }, L.result));
+      kids.push(h('div', { class: 'row' }, copyBtn(() => L.result), btn('نزّل نص', () => download((L.title || 'ناتج') + '.txt', 'text/plain', L.result), 'small'), btn('نزّل ملف Word', () => download((L.title || 'ناتج') + '.doc', 'application/msword', docBlob(L.title || 'ناتج', L.result)), 'small')));
+      kids.push(h('p', { class: 'sub' }, 'ناتج ذكاء اصطناعي، راجعه قبل الاعتماد عليه. تبغى ملفا منسقا جاهزا؟ اطلبه من Instinct وهو يوصلك في «طلباتي».'));
+      kids.push(waRow(L.order, 'أبغى النسخة النهائية كملف جاهز.', '📲 اطلب النسخة النهائية كملف من Instinct'));
+    }
+    const rv = text('كمّل مع ' + (emp ? emp.n : 'الموظف') + ' (مثال: اختصره، غيّر العنوان، أضف فقرة عن...)', '', () => {}, 2);
+    kids.push(h('div', { class: 'revbox' }, rv.el, h('div', { class: 'row' }, btn('✏️ أرسل التعديل', () => { run(rv.input.value); rv.input.value = ''; }, 'small primary'), btn('📲 أرسل التعديل لـ Instinct', () => sendWA(L.order, 'تعديل مطلوب: ' + (rv.input.value || '(اكتب التعديل)')), 'small'), btn('محادثة جديدة', () => { st.last = null; st.hist = []; save(); render(); }, 'small'))));
+    out.replaceChildren(...kids);
+  };
+  let busy = false;
+  const run = async text => {
+    text = (text || '').trim(); if (!text) { toast('اكتب أمرك أولا'); return; }
+    if (busy) return; busy = true;
+    const L = st.last; const isFollow = !!(L && st.hist.length) && (REV_RE.test(text) || text.length < 60 || !emp);
+    if (!isFollow) st.hist = [];
+    let p = 0.05; setProg(emp ? emp.n + ' يقرأ طلبك...' : 'المدير يقرأ أمرك ويوزعه...', p);
+    const tick = setInterval(() => { p = Math.min(0.92, p + (0.92 - p) * 0.05); setProg(prog.firstChild.textContent, p); }, 400);
+    try {
+      const contents = st.hist.slice(-8).concat([{ role: 'user', parts: [{ text }] }]);
+      const raw = await gemini(sysPrompt(emp), contents, AI_SCHEMA);
+      let j; try { j = JSON.parse(raw); } catch { j = { employee: emp ? emp.id : 'adm', understood: '', needs_file: false, title: 'الناتج', result: raw, reply: '' }; }
+      const eid = emp ? emp.id : (EMPS.some(e => e.id === j.employee) ? j.employee : ((L && L.emp) || 'adm'));
+      const e2 = EMPS.find(x => x.id === eid);
+      st.hist = st.hist.concat([{ role: 'user', parts: [{ text }] }, { role: 'model', parts: [{ text: JSON.stringify(j) }] }]).slice(-10);
+      st.last = { order: isFollow && L ? L.order + '\n(+ ' + text + ')' : text, emp: eid, empName: e2 ? e2.n + ' (' + e2.r + ')' : '', understood: j.understood, needs_file: !!j.needs_file, title: j.title, result: j.result || '', reply: j.reply };
+      save();
+      project.jobs = [eid]; project.done = [eid]; project.topic = text.slice(0, 90); LIVE.items = {}; LIVE.items[eid] = { start: 0, dur: 1, p: 1, done: true, at: 0 }; saveProject();
+      clearInterval(tick); setProg('✅ ' + (e2 ? e2.n : 'الموظف') + ' سلّم الناتج', 1); render();
+    } catch (err) {
+      clearInterval(tick); setProg('', 0);
+      out.replaceChildren(note('ما تم', err.message), waRow(text));
+    }
+    busy = false;
+  };
+  drawOrders(); render();
+  const children = [];
+  if (!emp) {
+    children.push(h('h2', {}, 'أعطِ المدير أمرك'));
+    children.push(note('كيف يشتغل المدير', 'اكتب أمرك والمدير يختار الموظف المناسب ويرد عليك هنا مباشرة بالنصوص (تقارير، خطط، ترجمة، حسابات، سير ذاتية...)، وتكمل معه وتعدل بكلمة «غيّر» أو «اختصر». الملفات الجاهزة والتصاميم والفيديو والتطبيقات يجهزها Instinct ويوصلك الناتج في «طلباتي» وعلى واتساب.'));
+  } else children.push(h('h2', {}, 'اطلب من ' + emp.n));
+  children.push(t.el);
+  if (deptSel) children.push(h('label', { class: 'field' }, 'القسم (للإرسال لـ Instinct)', deptSel));
+  children.push(h('div', { class: 'row' }, btn(emp ? '⚡ اسأل ' + emp.n : '⚡ نفّذ الآن', () => run(st.text), 'primary'), btn('📲 أرسل لـ Instinct (ملفات وتصاميم)', () => sendWA(st.text), 'small')));
+  if (!emp) children.push(h('div', { class: 'row' }, inboxBtn(), btn('🎥 شوف الشركة في الكاميرا', () => show('cam'), 'small'), btn('أمر جديد', () => { st.text = ''; st.last = null; st.hist = []; save(); t.input.value = ''; render(); }, 'small')));
+  children.push(prog, out, ordersEl);
+  return h('div', { class: 'deskui' }, ...children);
+}
+function deskPanel() { return deskUI(null); }
+function deskCard(emp) { return h('div', { class: 'deskcard' }, deskUI(emp)); }
+
+show(EMPS.some(e => '#' + e.id === location.hash) || ['#mgr', '#admin', '#cam', '#inbox'].includes(location.hash) || location.hash.indexOf('#dept-') === 0 ? location.hash.slice(1) : 'cam');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

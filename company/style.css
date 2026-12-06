@@ -106,3 +106,7 @@ details.paper[open] summary{margin-bottom:6px}
 .ordrow{background:var(--sand);border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;flex-direction:column;gap:2px}
 .btn.back{background:#111;color:#fff;border-color:#111}
 .topbar{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn.badge{background:#dc2626;color:#fff;border-color:#dc2626}
+.paper.fresh{border:2px solid #dc2626}
+a.btn{text-decoration:none;display:inline-block}
