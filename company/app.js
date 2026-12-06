@@ -419,6 +419,7 @@ function toolSanad(key) {
 }
 
 /* ---------- Manager (keyword router) ---------- */
+function toolNone() { return h('p', { class: 'sub' }, 'هذا الموظف يشتغل بالطلب: اكتب ما تحتاجه فوق.'); }
 const EMPS = [
   { id: 'adm', n: 'نايف', r: 'مدير المكتب', d: 'قائمة مهامك اليومية', tool: toolAdmin, re: /مهمة|مهام|تذكير|مشاوير/ },
   { id: 'app', n: 'ياسر', r: 'مخطط التطبيقات', d: 'يجهز خطة تطبيق: شاشات ومزايا', tool: toolApp, re: /تطبيق|برنامج|موقع|برمجة/ },
@@ -434,6 +435,12 @@ const EMPS = [
   { id: 'tech', n: 'ماجد', r: 'دعم فني', d: 'فحص أولي لأعطال الكمبيوتر والسيارات', tool: toolTech, re: /عطل|سيارة|كمبيوتر|لابتوب|لمبة|محرك|انترنت|إنترنت/ },
   { id: 'meet', n: 'منيرة', r: 'منظمة الاجتماعات', d: 'محضر وجدول أعمال الاجتماع', tool: toolMeet, re: /اجتماع|محضر|أجندة|اجندة/ },
   { id: 'focus', n: 'يوسف', r: 'منظم الوقت', d: 'مؤقت تركيز وراحة', tool: toolFocus, re: /مؤقت|تركيز|منبه|بومودورو/ },
+  { id: 'sec', n: 'بدر', r: 'سكرتير تنفيذي', d: 'صياغة مراسلات رسمية وملخصات وجدولة', tool: toolNone, re: /سكرتير|مراسلة رسمية/ },
+  { id: 'fin', n: 'جابر', r: 'محلل مالي', d: 'تحليل دخل ومصروف وخطط ادخار', tool: toolNone, re: /ادخار|تحليل مالي|استثمار/ },
+  { id: 'inv', n: 'سلمى', r: 'مدققة فواتير وأسعار', d: 'مقارنة أسعار وعروض وتدقيق فواتير', tool: toolNone, re: /مقارنة أسعار|تدقيق|عرض سعر/ },
+  { id: 'fit', n: 'عائشة', r: 'لياقة وتغذية عامة', d: 'برامج لياقة وأكل صحي عام (ليست طبيبة)', tool: toolNone, re: /لياقة|تغذية|دايت|رجيم/ },
+  { id: 'web', n: 'حمود', r: 'مطور ويب', d: 'أكواد HTML وجافاسكربت وشرحها', tool: toolNone, re: /كود|html|javascript|css/i },
+  { id: 'data', n: 'زينب', r: 'محللة بيانات', d: 'تنظيف بيانات وصيغ إكسل وملخصات', tool: toolNone, re: /بيانات|تحليل/ },
   { id: 'sid', n: 'هلال', r: 'سند: الهوية والبلاغات', d: 'بطاقة شخصية وبطاقة مقيم وإعلانات فقدان', tool: () => toolSanad('sid'), re: /بطاقة شخصية|بطاقة المقيم|بطاقة مقيم|فقدان|جواز/ },
   { id: 'smun', n: 'أمل', r: 'سند: البلدية والمرافق', d: 'عقود إيجار ومخالفات ومياه وكهرباء', tool: () => toolSanad('smun'), re: /بلدية|عقد إيجار|ايجار|إيجار|مخالفة|مخالفات|مواقف|كهرباء|مزون|صرف صحي|مياه/ },
   { id: 'stax', n: 'طارق', r: 'سند: الضرائب والتجارة والعمل', d: 'ضرائب وسجل تجاري واستقدام عمالة منزلية', tool: () => toolSanad('stax'), re: /ضريبة|ضرائب|سجل تجاري|استقدام|عمالة|خادمة/ },
@@ -540,7 +547,8 @@ function liveBoard() {
   upd(0); LIVE.subs.push(upd);
   return wrap;
 }
-function managerPanel() {
+function managerPanel() { return deskPanel(); }
+function managerPanelOld() {
   const out = h('div'); const imgOut = h('div');
   const t = voiceText('أمر المدير (اكتب أو قل ما تحتاجه)', project.text, v => { project.text = v; }, 4);
   const file = h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'hidden' });
@@ -558,7 +566,7 @@ function managerPanel() {
     out.replaceChildren(h('h2', {}, 'توزيع المدير'), h('p', { class: 'sub' }, 'المدير قرأ أمرك ووزعه على ' + project.jobs.length + ' موظف. كل واحد يشتغل على نصيبه ويطلع ناتجه تحت اسمه، والكل يقرأ نفس ملف المشروع.'),
       facts([['الموضوع', project.topic || '-'], ['الاسم', project.name || '-'], ['ألوان الصورة', project.pal ? project.pal.bg : '-']]),
       liveBoard(), h('div', { class: 'row' }, btn('📹 شوفهم في الكاميرا', () => show('cam'), 'small primary')),
-      h('p', { class: 'sub' }, 'الناتج مسودات جاهزة من قوالب الأدوات، ويفتح لك كل موظف مكتبه تكمل وتعدل. ما في ذكاء اصطناعي.'));
+      h('p', { class: 'sub' }, ''));
   };
   drawImg(null); if (project.jobs.length) drawBoard();
   return h('div', {}, h('h2', {}, 'أعطِ المدير أمرك'), t.el, h('div', { class: 'row' }, btn('📷 أضف صورة', () => file.click(), 'small')), file, imgOut,
@@ -569,14 +577,14 @@ function toolManager() { return managerPanel(); }
 
 /* ---------- Company camera (top-down floor plan) ---------- */
 const DEPTS = [
-  { id: 'admin', name: 'قسم الإدارة', color: '#0f766e', tint: '#e0f4f1', emps: ['adm', 'meet', 'focus'] },
+  { id: 'admin', name: 'قسم الإدارة', color: '#0f766e', tint: '#e0f4f1', emps: ['adm', 'meet', 'focus', 'sec'] },
   { id: 'content', name: 'قسم المحتوى والتصميم', color: '#c026d3', tint: '#fbeafe', emps: ['design', 'social', 'word', 'writer'] },
-  { id: 'money', name: 'قسم المالية والحسابات', color: '#047857', tint: '#e3f5ec', emps: ['excel', 'acc'] },
-  { id: 'life', name: 'قسم التخطيط والتدريب', color: '#ea580c', tint: '#fdeedd', emps: ['coach', 'travel', 'career'] },
-  { id: 'dev', name: 'قسم التطبيقات والدعم الفني', color: '#7e22ce', tint: '#f1e6fb', emps: ['app', 'tech'] },
+  { id: 'money', name: 'قسم المالية والحسابات', color: '#047857', tint: '#e3f5ec', emps: ['excel', 'acc', 'fin', 'inv'] },
+  { id: 'life', name: 'قسم التخطيط والتدريب', color: '#ea580c', tint: '#fdeedd', emps: ['coach', 'travel', 'career', 'fit'] },
+  { id: 'dev', name: 'قسم التطبيقات والدعم الفني', color: '#7e22ce', tint: '#f1e6fb', emps: ['app', 'tech', 'web', 'data'] },
   { id: 'sanad', name: 'مكتب سند للخدمات الحكومية والإلكترونية', color: '#0369a1', tint: '#e3f0f8', emps: ['sid', 'smun', 'stax', 'sfin'] },
 ];
-const ECOLORS = { adm: '#0f766e', app: '#7e22ce', design: '#c026d3', social: '#e11d48', word: '#7c3aed', writer: '#4f46e5', excel: '#047857', acc: '#0d9488', travel: '#0284c7', career: '#65a30d', coach: '#ea580c', tech: '#ca8a04', meet: '#0891b2', focus: '#dc2626', sid: '#2563eb', smun: '#db2777', stax: '#92400e', sfin: '#475569' };
+const ECOLORS = { adm: '#0f766e', app: '#7e22ce', design: '#c026d3', social: '#e11d48', word: '#7c3aed', writer: '#4f46e5', excel: '#047857', acc: '#0d9488', travel: '#0284c7', career: '#65a30d', coach: '#ea580c', tech: '#ca8a04', meet: '#0891b2', focus: '#dc2626', sec: '#14b8a6', fin: '#16a34a', inv: '#0e7490', fit: '#f97316', web: '#6d28d9', data: '#a21caf', sid: '#2563eb', smun: '#db2777', stax: '#92400e', sfin: '#475569' };
 const SVGNS = 'http://www.w3.org/2000/svg';
 function sv(tag, attrs, ...kids) {
   const e = document.createElementNS(SVGNS, tag);
@@ -661,9 +669,9 @@ function camView() {
   };
   LIVE.subs.push(camTick); camTick();
   return h('div', {},
-    h('div', { class: 'legend' }, h('span', { class: 'lg g' }, 'أخضر: يشتغل'), h('span', { class: 'lg t' }, 'فيروزي: أنجز'), h('span', { class: 'lg y' }, 'أصفر: بانتظار'), h('span', { class: 'lg s' }, 'رمادي: مستريح')),
+    h('div', { class: 'row' }, btn('📲 أعطِ المدير أمرك (واتساب)', () => show('mgr'), 'primary')), h('div', { class: 'legend' }, h('span', { class: 'lg g' }, 'أخضر: يشتغل'), h('span', { class: 'lg t' }, 'فيروزي: أنجز'), h('span', { class: 'lg y' }, 'أصفر: بانتظار'), h('span', { class: 'lg s' }, 'رمادي: مستريح')),
     svg,
-    h('p', { class: 'sub' }, 'اضغط اسم القسم لخدماته، واضغط أي موظف لمكتبه، واضغط قسم المدير لتعطيه أمرك. الموظفون أدوات جاهزة وليسوا ذكاء اصطناعي، والكاميرا رسم يحاكي الشغل.'));
+    h('p', { class: 'sub' }, 'اضغط اسم القسم لخدماته، واضغط أي موظف لمكتبه، واضغط قسم المدير لتعطيه أمرك. كل موظف يستلم طلبك ويرد بالذكاء الاصطناعي في النصوص، والشغل الحقيقي (ملفات وتصاميم) يصلك من Instinct على واتساب.'));
 }
 function deptView(id) {
   const d = DEPTS.find(x => x.id === id);
@@ -678,8 +686,13 @@ function deptView(id) {
 
 /* ---------- Views ---------- */
 const app = document.getElementById('app');
-function show(view) {
-  window.scrollTo(0, 0); location.hash = view === 'cam' ? '' : view;
+let curView = null; const navStack = [];
+function goBack() { if (navStack.length) show(navStack.pop(), true); else show('cam', true); }
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1) || 'cam'; if (v !== curView) { if (navStack.length && navStack[navStack.length - 1] === v) navStack.pop(); show(v, true); } });
+function show(view, isBack) {
+  window.scrollTo(0, 0);
+  if (!isBack && curView && curView !== view) navStack.push(curView);
+  curView = view; if (location.hash.slice(1) !== (view === 'cam' ? '' : view)) location.hash = view === 'cam' ? '' : view;
   const emp = EMPS.find(e => e.id === view);
   let body;
   if (view === 'org') body = org();
@@ -688,13 +701,13 @@ function show(view) {
   else if (view === 'cam') body = camView();
   else if (view === 'home') body = camView();
   else if (view.indexOf('dept-') === 0) body = deptView(view.slice(5));
-  else if (emp) body = h('div', { class: 'ecol', style: '--ec:' + colOf(emp.id) }, h('div', { class: 'ebanner', style: 'background:' + colOf(emp.id) }, h('h1', {}, emp.n + ' - ' + emp.r), h('p', {}, emp.d + (deptOf(emp.id) ? ' | ' + deptOf(emp.id).name : ''))), project.jobs.includes(emp.id) ? note('أمر المدير', [project.topic, project.pal ? ' (مع ألوان صورتك)' : '']) : null, emp.tool());
+  else if (emp) body = h('div', { class: 'ecol', style: '--ec:' + colOf(emp.id) }, h('div', { class: 'ebanner', style: 'background:' + colOf(emp.id) }, h('h1', {}, emp.n + ' - ' + emp.r), h('p', {}, emp.d + (deptOf(emp.id) ? ' | ' + deptOf(emp.id).name : ''))), project.jobs.includes(emp.id) ? note('أمر المدير', [project.topic, project.pal ? ' (مع ألوان صورتك)' : '']) : null, deskCard(emp), emp.tool());
   else body = org();
-  app.replaceChildren(...[header(view === 'cam'), view !== 'cam' ? h('div', { class: 'topbar' }, btn('🎥 الكاميرا', () => show('cam'), 'small primary'), view !== 'org' ? btn('الهيكل', () => show('org'), 'small') : null) : null, body, footer()].filter(Boolean));
+  app.replaceChildren(...[header(view === 'cam'), view !== 'cam' ? h('div', { class: 'topbar' }, btn('↩ رجوع', goBack, 'small back'), btn('🎥 الكاميرا', () => show('cam'), 'small primary'), view !== 'org' ? btn('الهيكل', () => show('org'), 'small') : null) : null, body, view !== 'cam' ? h('div', { class: 'row' }, btn('↩ رجوع', goBack, 'small back')) : null, footer()].filter(Boolean));
 }
 function header(c) { if (c) return h('div', { class: 'chead' }, h('img', { src: 'hero.svg', alt: '' }), h('div', {}, h('b', {}, 'ديوان'), h('span', {}, 'شركتك في جيبك')), btn('الهيكل', () => show('org'), 'small')); return h('div', { class: 'hero' }, h('img', { src: 'hero.svg', alt: 'شخص أسود يحمل أدوات عملية' }), h('div', {}, h('h1', {}, 'ديوان'), h('p', { class: 'sub' }, 'شركتك في جيبك: أدوات مجانية تعمل على جوالك بدون إنترنت. بياناتك تبقى على جهازك.'))); }
 function footer() {
-  return h('div', { class: 'foot' }, note('ما هذا التطبيق وما ليس هو', 'الموظفون هنا أدوات برمجية جاهزة، وليسوا ذكاء اصطناعي ولا أشخاصا. كل شيء يعمل داخل متصفحك، لا حسابات ولا رفع بيانات ولا اتصال بخادم. الحفظ على جهازك فقط، وإذا مسحت بيانات المتصفح تختفي.'),
+  return h('div', { class: 'foot' }, note('بصراحة عن التطبيق', 'المدير هو Instinct: أوامرك تصل له على واتساب وتستلم الشغل الحقيقي هناك (ملفات Word وExcel وPDF وتصاميم وفيديو وتطبيقات). والردود السريعة داخل التطبيق يكتبها ذكاء اصطناعي (Gemini) للنصوص فقط، وقد تخطئ فراجعها. أمرك يُرسل لخدمة Google للذكاء الاصطناعي لما تضغط الرد السريع. الحفظ على جهازك فقط.'),
     installBtn());
 }
 let deferred = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = document.getElementById('inst'); if (b) b.classList.remove('hidden'); });
