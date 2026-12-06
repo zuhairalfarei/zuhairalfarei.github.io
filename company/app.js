@@ -749,7 +749,7 @@ async function gemini(system, contents, schema) {
   if (!navigator.onLine) throw new Error('لا يوجد إنترنت الحين. جرب لما يرجع الاتصال.');
   let last = 'تعذر الاتصال';
   for (let attempt = 0; attempt < 2; attempt++) {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 100000);
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 55000);
     try {
       const r = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ai', cid: devId(), system, contents, schema }), signal: ctl.signal, redirect: 'follow' });
       clearTimeout(to);
@@ -912,7 +912,7 @@ function deskUI(emp) {
     const L = st.last; const isFollow = !!(L && st.hist.length) && (REV_RE.test(text) || text.length < 60 || !emp);
     if (!isFollow) st.hist = [];
     let p = 0.05; setProg(emp ? emp.n + ' يقرأ طلبك...' : 'المدير يقرأ أمرك ويوزعه...', p);
-    const tick = setInterval(() => { p = Math.min(0.92, p + (0.92 - p) * 0.05); setProg(prog.firstChild.textContent, p); }, 400);
+    const t0r = Date.now(); const tick = setInterval(() => { p = Math.min(0.92, p + (0.92 - p) * 0.05); setProg(Date.now() - t0r > 20000 ? (emp ? emp.n : 'المدير') + ' يشتغل على شغل كبير، ثواني بعد...' : prog.firstChild.textContent, p); }, 400);
     try {
       const contents = st.hist.slice(-8).concat([{ role: 'user', parts: [{ text }] }]);
       const raw = await gemini(sysPrompt(emp), contents, AI_SCHEMA);
