@@ -705,7 +705,7 @@ function show(view, isBack) {
   else body = org();
   app.replaceChildren(...[header(view === 'cam'), view !== 'cam' ? h('div', { class: 'topbar' }, btn('↩ رجوع', goBack, 'small back'), btn('🎥 الكاميرا', () => show('cam'), 'small primary'), view !== 'org' ? btn('الهيكل', () => show('org'), 'small') : null) : null, body, view !== 'cam' ? h('div', { class: 'row' }, btn('↩ رجوع', goBack, 'small back')) : null, footer()].filter(Boolean));
 }
-function header(c) { if (c) return h('div', { class: 'chead' }, h('img', { src: 'hero.svg', alt: '' }), h('div', {}, h('b', {}, 'ديوان'), h('span', {}, 'شركتك في جيبك')), btn('الهيكل', () => show('org'), 'small')); return h('div', { class: 'hero' }, h('img', { src: 'hero.svg', alt: 'شخص أسود يحمل أدوات عملية' }), h('div', {}, h('h1', {}, 'ديوان'), h('p', { class: 'sub' }, 'شركتك في جيبك: أدوات مجانية تعمل على جوالك بدون إنترنت. بياناتك تبقى على جهازك.'))); }
+function header(c) { if (c) return h('div', { class: 'chead' }, h('img', { src: 'hero.svg', alt: '' }), h('div', {}, h('b', {}, 'ديوان'), h('span', {}, 'شركتك في جيبك')), btn('الهيكل', () => show('org'), 'small')); return h('div', { class: 'hero' }, h('img', { src: 'hero.svg', alt: 'شخص أسود يحمل أدوات عملية' }), h('div', {}, h('h1', {}, 'ديوان'), h('p', { class: 'sub' }, 'شركتك في جيبك: أعطِ المدير أمرك والشغل يرجع لك على واتساب.'))); }
 function footer() {
   return h('div', { class: 'foot' }, note('بصراحة عن التطبيق', 'المدير هو Instinct: أوامرك تصل له على واتساب وتستلم الشغل الحقيقي هناك (ملفات Word وExcel وPDF وتصاميم وفيديو وتطبيقات). والردود السريعة داخل التطبيق يكتبها ذكاء اصطناعي (Gemini) للنصوص فقط، وقد تخطئ فراجعها. أمرك يُرسل لخدمة Google للذكاء الاصطناعي لما تضغط الرد السريع. الحفظ على جهازك فقط.'),
     installBtn());
